@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GEO-PATH | Smart Bus Tracking & Navigation</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Background Animation Layer -->
+    <div class="background-animation"></div>
+
+    <!-- Firebase Auth / Login Overlay -->
+    <div id="auth-overlay" class="glass-overlay">
+        <div class="auth-card glass-panel">
+            <h1 class="brand-title font-bold">GEO-PATH</h1>
+            <p class="brand-tagline font-bold">Smart Bus Tracking & Navigation</p>
+            
+            <div class="auth-tabs" style="display:flex; margin-bottom: 20px; border-radius: 8px; overflow:hidden; border: 1px solid var(--glass-border);">
+                <button type="button" id="tab-user" class="btn" style="border-radius:0; flex:1; background:var(--primary-color); color:white;">User Login</button>
+                <button type="button" id="tab-admin" class="btn" style="border-radius:0; flex:1; background:rgba(0,0,0,0.4); color:var(--text-muted);">Admin Login</button>
+            </div>
+
+            <form id="login-form">
+                <div class="input-group">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" id="email" placeholder="Email Address" required>
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="password" placeholder="Password" required>
+                </div>
+                
+                <!-- USER ACTIONS -->
+                <div id="user-actions">
+                    <button type="submit" class="btn btn-primary" style="margin-bottom:10px;">
+                        <i class="fa-solid fa-user"></i> Login
+                    </button>
+                    <button type="button" id="btn-login-user-demo" class="btn" style="margin-bottom:10px; background:rgba(0,0,0,0.3); border:1px solid var(--primary-color); color:white;">
+                        <i class="fa-solid fa-rocket"></i> User Demo Login
+                    </button>
+                    <div class="divider"><span>OR</span></div>
+                    <button type="button" id="btn-google-login" class="btn btn-google">
+                        <i class="fa-brands fa-google"></i> Continue with Google
+                    </button>
+                </div>
+
+                <!-- ADMIN ACTIONS -->
+                <div id="admin-actions" class="hidden">
+                    <button type="submit" class="btn btn-accent" style="margin-bottom:10px; color:#333;">
+                        <i class="fa-solid fa-shield"></i> Admin Login
+                    </button>
+                    <button type="button" id="btn-login-admin-demo" class="btn" style="margin-bottom:10px; background:rgba(0,0,0,0.3); border:1px solid var(--accent-color); color:white;">
+                        <i class="fa-solid fa-rocket"></i> Admin Demo Login
+                    </button>
+                </div>
+            </form>
+
+            <div id="auth-error" class="error-text"></div>
+        </div>
+    </div>
+
+    <!-- Main App Container (Visible by default to show map behind login) -->
+    <div id="app-container">
+        
+        <!-- Background Map -->
+        <div id="map"></div>
+
+        <!-- Header / Identity (Hidden during login) -->
+        <header class="app-header glass-panel ui-element hidden" style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+                <h1 class="brand-title-small font-bold">GEO-PATH</h1>
+                <p class="brand-tagline-small font-bold" data-i18n="tagline">Smart Bus Tracking</p>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <select id="lang-select" class="glass-panel font-bold" style="padding:5px; border-radius:5px; border:1px solid rgba(255,255,255,0.2); color:white; background:rgba(0,0,0,0.5);">
+                    <option value="en">English</option>
+                    <option value="ta">தமிழ் (Tamil)</option>
+                    <option value="hi">हिन्दी (Hindi)</option>
+                    <option value="te">తెలుగు (Telugu)</option>
+                    <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                </select>
+                <button id="btn-logout" class="icon-btn" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </header>
+
+        <!-- Floating Navigation Cards -->
+        <div class="nav-cards ui-element hidden">
+            <!-- Find Buses Card -->
+            <button id="btn-find-buses" class="action-card glass-panel" style="border-color: var(--primary-color);">
+                <div class="card-icon"><i class="fa-solid fa-bus"></i></div>
+                <span data-i18n="findBuses">Find Buses</span>
+            </button>
+            
+            <!-- Plan Route Card -->
+            <button id="btn-plan-route" class="action-card glass-panel">
+                <div class="card-icon" style="background:var(--accent-color)"><i class="fa-solid fa-map-location-dot"></i></div>
+                <span data-i18n="planRoute">Plan Route</span>
+            </button>
+            
+            <!-- My Location Card -->
+            <button id="btn-my-location" class="action-card glass-panel">
+                <div class="card-icon"><i class="fa-solid fa-location-crosshairs"></i></div>
+                <span data-i18n="myLocation">My Location</span>
+            </button>
+            
+            <!-- AI Bus Bot Card -->
+            <button id="btn-ai-bot" class="action-card glass-panel" style="border-color: #9c27b0;">
+                <div class="card-icon" style="background:#9c27b0"><i class="fa-solid fa-robot"></i></div>
+                <span data-i18n="aiBot">AI Bus Bot</span>
+            </button>
+            
+            <!-- Book Tickets Card -->
+            <button id="btn-tickets" class="action-card glass-panel">
+                <div class="card-icon" style="background:#e91e63"><i class="fa-solid fa-ticket"></i></div>
+                <span data-i18n="bookTickets">Book Tickets</span>
+            </button>
+
+            <!-- Admin Dashboard Tools Card -->
+            <button id="btn-conductor" class="action-card glass-panel" style="display:none;">
+                <div class="card-icon" style="background:#00bcd4"><i class="fa-solid fa-shield-halved"></i></div>
+                <span data-i18n="conductor">Admin Dashboard</span>
+            </button>
+        </div>
+
+        <!-- Routing Panel (Hidden by default) -->
+        <div id="routing-panel" class="glass-panel hidden side-panel">
+            <div class="panel-header">
+                <h3>Plan Route</h3>
+                <button class="icon-btn close-panel"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="input-group">
+                <i class="fa-solid fa-location-dot" style="color:var(--secondary-color)"></i>
+                <input type="text" id="route-from" placeholder="From (or use current location)">
+                <button id="btn-use-current" class="icon-btn-small" title="Use current location"><i class="fa-solid fa-crosshairs"></i></button>
+            </div>
+            <div class="input-group">
+                <i class="fa-solid fa-location-dot" style="color:var(--primary-color)"></i>
+                <input type="text" id="route-to" placeholder="To destination">
+            </div>
+            <button id="btn-calculate-route" class="btn btn-primary">Find Route</button>
+            <div id="route-results" class="results-container"></div>
+        </div>
+
+        <!-- Bus List Panel (Hidden by default) -->
+        <div id="bus-list-panel" class="glass-panel hidden side-panel ui-element">
+            <div class="panel-header">
+                <h3>Nearby Buses (<span id="bus-count">0</span>)</h3>
+                <button id="btn-close-buses" class="icon-btn close-panel"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="bus-list-content" class="horizontal-list" style="flex-direction:column;">
+                <!-- Bus Cards injected here dynamically -->
+            </div>
+        </div>
+
+        <!-- AI Bot Panel -->
+        <div id="bot-panel" class="glass-panel hidden side-panel ui-element" style="display:flex; flex-direction:column;">
+            <div class="panel-header">
+                <h3><i class="fa-solid fa-robot" style="color:#9c27b0"></i> AI Bus Bot</h3>
+                <button class="icon-btn close-panel"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="chat-window" style="flex:1; overflow-y:auto; padding:10px; display:flex; flex-direction:column; gap:10px; min-height: 200px;">
+                <div class="chat-msg bot-msg">Hello! I am your AI Bus Assistant. Ask me anything about routes, timings, or delays!</div>
+            </div>
+            <div class="input-group" style="margin-bottom:0; display:flex; gap:5px; margin-top:10px;">
+                <input type="text" id="chat-input" placeholder="Type a message..." style="padding-left:15px; flex:1;">
+                <button id="btn-send-chat" class="btn btn-primary" style="width:auto; padding:0 15px;"><i class="fa-solid fa-paper-plane"></i></button>
+                <button id="btn-bot-voice" class="btn" style="width:auto; padding:0 15px; background:#e91e63; color:white;"><i class="fa-solid fa-microphone"></i></button>
+            </div>
+        </div>
+
+        <!-- Book Tickets Panel -->
+        <div id="tickets-panel" class="glass-panel hidden side-panel ui-element">
+            <div class="panel-header">
+                <h3 class="font-bold"><i class="fa-solid fa-ticket" style="color:#e91e63"></i> Book Ticket</h3>
+                <button class="icon-btn close-panel"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div style="padding:10px;">
+                <p id="ticket-enga-poorrom" style="margin-bottom:15px; font-weight:bold; color:var(--primary-color);">
+                    <i class="fa-solid fa-location-dot"></i> Enga poorrom: <span style="color:white; font-weight:normal;" id="ticket-user-location">Fetching location...</span>
+                </p>
+                <label class="font-bold">Select Bus</label>
+                <select id="ticket-bus-select" style="width:100%; padding:10px; background:rgba(0,0,0,0.5); border:1px solid var(--glass-border); color:white; border-radius:5px; margin-bottom:15px; margin-top:5px; font-weight:bold;">
+                    <option value="21G">21G - MTC Express</option>
+                    <option value="47A">47A - Ordinary</option>
+                    <option value="5E">5E - Ordinary</option>
+                    <option value="104C">104C - Express</option>
+                    <option value="MTC-102">MTC-102 - AC Volvo</option>
+                    <option value="570V">570V - AC Volvo</option>
+                </select>
+                
+                <label class="font-bold">Number of Seats</label>
+                <input type="number" id="ticket-seats" value="1" min="1" max="10" style="width:100%; padding:10px; background:rgba(0,0,0,0.5); border:1px solid var(--glass-border); color:white; border-radius:5px; margin-bottom:15px; margin-top:5px; font-weight:bold;">
+                
+                <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:1rem;">
+                    <span class="font-bold">Fare per seat: <strong id="ticket-fare" style="color:var(--primary-color)">₹15</strong></span>
+                    <span class="font-bold">Status: <strong id="ticket-status" style="color:var(--accent-color)">Moderate</strong></span>
+                </div>
+                <div class="divider"></div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-size:1.2rem;" class="font-bold">
+                    <span>Total Amount:</span>
+                    <strong id="ticket-total" style="color:var(--primary-color)">₹15</strong>
+                </div>
+                <button id="btn-confirm-booking" class="btn btn-primary font-bold">Confirm Booking & Pay</button>
+            </div>
+        </div>
+
+        <!-- Admin Panel -->
+        <div id="conductor-panel" class="glass-panel hidden side-panel ui-element" style="width: 450px; max-width:95%;">
+            <div class="panel-header" style="flex-wrap:wrap;">
+                <h3 class="font-bold" style="width:100%"><i class="fa-solid fa-shield-halved" style="color:#00bcd4"></i> Admin Control Dashboard</h3>
+                <p style="width:100%; font-size:0.8rem; color:var(--text-muted); margin-top:5px;">Total Buses Active: <span style="color:var(--primary-color)" class="font-bold">6</span></p>
+                <button class="icon-btn close-panel" style="position:absolute; right:15px; top:15px;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="conductor-content" class="horizontal-list" style="flex-direction:column;">
+                <!-- Admin stats injected dynamically -->
+            </div>
+        </div>
+
+        <!-- Voice Assistant Button (Hidden during login) -->
+        <button id="btn-voice" class="floating-btn mic-btn glass-panel pulse-animation ui-element hidden">
+            <i class="fa-solid fa-microphone"></i>
+        </button>
+
+        <!-- Notification Toast -->
+        <div id="notification-toast" class="glass-panel toast hidden">
+            <div class="toast-icon"><i class="fa-solid fa-bell"></i></div>
+            <div class="toast-content">
+                <h4 id="toast-title">Notification</h4>
+                <p id="toast-message">Message goes here.</p>
+            </div>
+            <button id="btn-close-toast" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <!-- Firebase SDK (Compat versions for ease of use without bundler) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    
+    <!-- App Scripts -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/lang.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/bot.js"></script>
+    <script src="js/tickets.js"></script>
+    <script src="js/voice.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/app.js"></script>
+    
+    <!-- Leaflet API (Free, No API Key Required) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+</body>
+</html>
